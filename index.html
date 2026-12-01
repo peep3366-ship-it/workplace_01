@@ -985,6 +985,12 @@ a.staff-tag:active { background: #E8E8E4; }
     .logo-icon { width: 28px; height: 28px; }
     .logo-text { font-size: 15px; }
     .search-bar input { font-size: 15px; padding: 10px 40px 10px 12px; }
+    /* 모바일 검색창 넓게: 로고 글자 숨기고 빈 공간을 검색창에 */
+    .logo-text { display: none; }
+    #timeCtrl { flex: 0 1 auto !important; min-width: 0; }
+    .header-inner .search-bar { max-width: none !important; flex: 1 1 auto; min-width: 0; }
+    #btnViewMap, #btnViewSchedule { padding: 5px 10px !important; white-space: nowrap; flex-shrink: 0; }
+    .header-inner > div:has(#btnViewMap) { flex-shrink: 0; }
 
     .legend-box {
       top: calc(var(--safe-top) + 66px) !important;
