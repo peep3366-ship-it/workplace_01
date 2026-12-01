@@ -2296,6 +2296,13 @@ a.staff-tag:active { background: #E8E8E4; }
 .store-badge-marker.checklist-dim {
   opacity: 0.35;
 }
+.wk-edit-btn {
+  flex-shrink: 0; width: 24px; height: 24px; margin-left: -4px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: none; border-radius: 6px; background: transparent; color: #B4B9C0;
+  cursor: pointer; padding: 0; transition: background .15s, color .15s;
+}
+.wk-edit-btn:hover, .wk-edit-btn:active { background: #EEF0F3; color: #3b4149; }
 .memo-dot {
   position: absolute; top: -4px; left: -4px;
   width: 11px; height: 11px; border-radius: 50%;
@@ -2499,6 +2506,48 @@ a.staff-tag:active { background: #E8E8E4; }
     <span class="checklist-toggle-label">메모기록</span>
   </button>
 </div>
+<!-- ── 근무자 편집 창 ── -->
+<div id="wkModal" onclick="if(event.target===this)wkClose()" style="display:none;position:fixed;inset:0;z-index:950;background:rgba(0,0,0,.4);align-items:center;justify-content:center;padding:12px;font-family:'Noto Sans KR',sans-serif;">
+  <div style="background:#fff;border-radius:14px;width:100%;max-width:420px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.2);">
+    <div style="flex:none;padding:14px 16px;border-bottom:1px solid #EEE;display:flex;align-items:center;gap:8px;">
+      <div id="wkTitle" style="flex:1;font-size:15.5px;font-weight:800;color:#14161a;"></div>
+      <button onclick="wkClose()" style="width:30px;height:30px;border-radius:50%;border:none;background:#f1f1f1;color:#666;font-size:13px;cursor:pointer;">✕</button>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:14px 16px;">
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <div style="flex:1;min-width:0;"><label style="display:block;font-size:12px;font-weight:700;color:#5c626e;margin-bottom:4px;">이름 *</label><input id="wkName" style="box-sizing:border-box;padding:9px 10px;border:1px solid #E2E5EA;border-radius:8px;background:#fff;font-size:14px;font-family:inherit;width:100%;"></div>
+        <div style="flex:1.3;min-width:0;"><label style="display:block;font-size:12px;font-weight:700;color:#5c626e;margin-bottom:4px;">연락처</label><input id="wkPhone" type="tel" placeholder="010-0000-0000" style="box-sizing:border-box;padding:9px 10px;border:1px solid #E2E5EA;border-radius:8px;background:#fff;font-size:14px;font-family:inherit;width:100%;"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <div style="flex:1;min-width:0;"><label style="display:block;font-size:12px;font-weight:700;color:#5c626e;margin-bottom:4px;">팀</label><input id="wkTeam" list="wkTeamList" placeholder="오전 / 오후" style="box-sizing:border-box;padding:9px 10px;border:1px solid #E2E5EA;border-radius:8px;background:#fff;font-size:14px;font-family:inherit;width:100%;"></div>
+        <div style="flex:1;min-width:0;"><label style="display:block;font-size:12px;font-weight:700;color:#5c626e;margin-bottom:4px;">직종</label><input id="wkType" list="wkTypeList" placeholder="미화" style="box-sizing:border-box;padding:9px 10px;border:1px solid #E2E5EA;border-radius:8px;background:#fff;font-size:14px;font-family:inherit;width:100%;"></div>
+      </div>
+      <datalist id="wkTeamList"><option value="오전"><option value="오후"></datalist>
+      <datalist id="wkTypeList"><option value="미화"><option value="총무"><option value="주차"><option value="푸드코트"></datalist>
+      <div style="display:flex;gap:18px;margin-bottom:14px;">
+        <label style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;cursor:pointer;"><input type="checkbox" id="wkLeader" style="width:17px;height:17px;accent-color:#F05A22;">반장</label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;cursor:pointer;"><input type="checkbox" id="wkLeave" style="width:17px;height:17px;accent-color:#F05A22;">휴직</label>
+      </div>
+      <div style="display:block;font-size:12px;font-weight:700;color:#5c626e;margin-bottom:4px;">요일별 근무시간</div>
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:6px;background:#F7F7F5;border-radius:10px;">
+        <span style="width:44px;font-size:12px;font-weight:700;color:#5c626e;">일괄</span>
+        <input type="time" id="wkBulkS" style="box-sizing:border-box;padding:9px 10px;border:1px solid #E2E5EA;border-radius:8px;background:#fff;font-size:14px;font-family:inherit;flex:1;min-width:0;padding:6px 7px;">
+        <span style="color:#999;">~</span>
+        <input type="time" id="wkBulkE" style="box-sizing:border-box;padding:9px 10px;border:1px solid #E2E5EA;border-radius:8px;background:#fff;font-size:14px;font-family:inherit;flex:1;min-width:0;padding:6px 7px;">
+        <button onclick="wkBulkApply()" style="flex:none;padding:6px 10px;border-radius:7px;border:none;background:#3b4149;color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">적용</button>
+      </div>
+      <div style="font-size:11px;color:#999;margin-bottom:4px;">근무하는 요일을 체크하고 시간을 넣으세요. 일괄 시간을 넣고 [적용]을 누르면 체크한 요일에 한 번에 들어가요.</div>
+      <div id="wkDays"></div>
+      <div id="wkMsg" style="min-height:16px;margin-top:6px;font-size:12px;font-weight:700;color:#C94415;"></div>
+    </div>
+    <div style="flex:none;padding:12px 16px;border-top:1px solid #EEE;display:flex;gap:8px;">
+      <button id="wkDelBtn" onclick="wkDelete()" style="padding:9px 14px;border-radius:9px;border:1px solid #F3C4C0;background:#fff;color:#D93025;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">삭제</button>
+      <span style="flex:1;"></span>
+      <button onclick="wkClose()" style="padding:9px 16px;border-radius:9px;border:1px solid #E2E5EA;background:#fff;color:#555;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">취소</button>
+      <button id="wkSaveBtn" onclick="wkSave()" style="padding:9px 20px;border-radius:9px;border:none;background:#F05A22;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">저장</button>
+    </div>
+  </div>
+</div>
 <!-- ── 메모 기록 페이지 ── -->
 <div id="memoLogPage" style="display:none;position:fixed;inset:0;z-index:900;background:#fff;flex-direction:column;font-family:'Noto Sans KR',sans-serif;">
   <div style="flex:none;padding:14px 16px 12px;border-bottom:1px solid #E8E8E4;display:flex;align-items:center;gap:10px;">
@@ -2632,7 +2681,8 @@ a.staff-tag:active { background: #E8E8E4; }
     <div id="dPaneWorkers">
       <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px;">
         <span style="font-size:15px;font-weight:700;color:var(--text,#14161a);">근무자</span>
-        <span id="dWorkerCount" style="font-size:12.5px;color:var(--text-muted,#5c626e);"></span>
+        <span id="dWorkerCount" style="font-size:12.5px;color:var(--text-muted,#5c626e);flex:1;"></span>
+        <button onclick="wkOpen(_wkLastDetailId)" style="align-self:center;padding:5px 11px;border-radius:8px;border:1px solid #F05A22;background:#fff;color:#F05A22;font-size:12.5px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">+ 근무자 추가</button>
       </div>
       <div id="dShifts"></div>
     </div>
@@ -3394,6 +3444,7 @@ function openDetail(id) {
   const working = activeShifts.length > 0;
 
   document.getElementById('dName').textContent = s.name;
+  _wkLastDetailId = s.id;
   _memoCurrentId = null;  // 새로 열 때 메모 화면 초기화
   memoRender(s.id);
   detailTab('workers');
@@ -3586,6 +3637,7 @@ function openDetail(id) {
             <span style="font-size:15px;font-weight:${liveKey === 'working' ? 750 : 650};letter-spacing:-.01em;color:#14161a;">${nameStr}</span>
             ${leaderBadge}${leaveBadge}
             ${safePhone ? `<a href="tel:${safePhone}" onclick="if(window.innerWidth>=768){event.preventDefault();showPhonePopup('${escapeHtml(person.name)}','${formatTel(person.phone)}');}else{if(navigator.vibrate)navigator.vibrate(30);}" style="font-size:12.5px;color:#3b4149;font-variant-numeric:tabular-nums;text-decoration:none;">${formatTel(person.phone)}</a>` : ''}
+            <button class="wk-edit-btn" onclick="event.stopPropagation();wkOpen(${s.id},'${person._uid || ''}')" title="근무자 수정" aria-label="근무자 수정"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button>
             <span style="flex:1;"></span>
             <span style="display:inline-flex;align-items:center;height:21px;padding:0 8px;border-radius:5px;font-size:11.5px;font-weight:700;letter-spacing:-.01em;color:${live.fg};background:${live.bg};flex-shrink:0;">${live.label}</span>
           </div>
@@ -4686,6 +4738,7 @@ function detailTab(name) {
     el.style.borderBottomColor = t[1] ? '#F05A22' : 'transparent';
   });
   if (!w) { memoRenderStoreHist(); memoLoad(); }
+  if (w && _wkPendingRefresh && _wkLastDetailId != null) { _wkPendingRefresh = false; _memoCurrentId = null; openDetail(_wkLastDetailId); }
 }
 function memoRender(id) {
   var changed = id !== _memoCurrentId;
@@ -5010,13 +5063,256 @@ function memoGoStore(id) {
   detailTab('memo');
 }
 
+/* ══════════ 근무자 추가·수정·삭제 (구글 시트 '근무자' 탭) ══════════ */
+const WK_LOCAL_KEY = 'storeWorkers_v1';
+const WK_DAYS = [1, 2, 3, 4, 5, 6, 0];                 // 월~일 순서
+const WK_DAY_NAMES = { 0:'일', 1:'월', 2:'화', 3:'수', 4:'목', 5:'금', 6:'토' };
+var _wkSeedSource = null;   // HTML에 원래 있던 근무자 (최초 1회 시트로 이전용)
+var _wkSig = '';
+var _wkEdit = null;         // { storeId, uid|null }
+var _wkSynced = false;      // 시트 명단을 받아왔는지
+
+function wkCaptureSeed() {
+  if (_wkSeedSource) return;
+  _wkSeedSource = [];
+  stores.forEach(function(st) {
+    (st.weekly || []).forEach(function(p, i) {
+      _wkSeedSource.push({
+        uid: 'W' + st.id + '-' + i, storeId: st.id, store: st.name, name: p.name || '', phone: p.phone || '',
+        team: p.shift_label || '', type: p.shift_type || '', leader: !!p.leader, leave: !!p.leave,
+        days: Object.assign({}, p.days || {}), labels: Object.assign({}, p.labels || {})
+      });
+    });
+  });
+}
+// 시트 행 → 화면용 weekly 형식
+function wkToPerson(w, st) {
+  var days = {}, labels = {};
+  Object.keys(w.days || {}).forEach(function(d) {
+    var t = String(w.days[d] || '').trim();
+    if (!t) return;
+    days[d] = t;
+    labels[d] = (w.labels && w.labels[d]) || w.team || '전일';
+  });
+  return { name: w.name, phone: w.phone, shift_type: w.type, shift_label: w.team, leader: !!w.leader,
+           leave: w.leave ? true : null, days: days, labels: labels, source: st.name, _uid: w.uid };
+}
+function wkRebuildShifts(st) {
+  var g = {}, order = [];
+  (st.weekly || []).forEach(function(p) {
+    Object.keys(p.days).forEach(function(d) {
+      var t = splitTime(p.days[d]); var lab = p.labels[d] || p.shift_label || '전일';
+      var k = lab + '|' + t.start + '|' + t.end;
+      if (!g[k]) { g[k] = { label: lab, start: t.start, end: t.end, staff: [] }; order.push(k); }
+      if (!g[k].staff.some(function(x){ return x.name === p.name; })) g[k].staff.push({ name: p.name, leader: !!p.leader });
+    });
+  });
+  st.shifts = order.map(function(k){ return g[k]; }).sort(function(a, b){ return timeToMin(a.start) - timeToMin(b.start); });
+}
+function wkApply(list) {
+  var sig = JSON.stringify(list);
+  if (sig === _wkSig) return;
+  _wkSig = sig;
+  stores.forEach(function(st) {
+    st.weekly = list.filter(function(w){ return Number(w.storeId) === st.id; }).map(function(w){ return wkToPerson(w, st); });
+    wkRebuildShifts(st);
+  });
+  wkRefreshUI();
+}
+function wkRefreshUI() {
+  try { if (typeof renderList === 'function') renderList(); } catch(e) {}
+  try { if (document.getElementById('scheduleView').style.display !== 'none' && typeof renderScheduleGrid === 'function') renderScheduleGrid(); } catch(e) {}
+  // 열려 있는 상세창(근무자 탭) 다시 그리기
+  var sheet = document.getElementById('detailSheet');
+  var open = sheet && (sheet.classList.contains('show') || sheet.classList.contains('desktop-active'));
+  if (open && _memoCurrentId != null && !sheet.classList.contains('multi-panel')) {
+    // 메모 탭을 보고 있으면 건드리지 않음(작성 중 내용 보호) → 근무자 탭으로 돌아올 때 반영
+    if (document.getElementById('dPaneMemo').style.display !== 'none') { _wkPendingRefresh = true; return; }
+    var scroll = sheet.scrollTop;
+    _memoCurrentId = null; openDetail(_detailId());
+    sheet.scrollTop = scroll;
+  }
+}
+var _wkLastDetailId = null;
+var _wkPendingRefresh = false;
+function _detailId() { return _wkLastDetailId; }
+
+/* ── 서버 / 로컬 저장 ── */
+async function wkFetchAll() {
+  if (!MEMO_API) {
+    var raw = localStorage.getItem(WK_LOCAL_KEY);
+    return raw ? { seeded: true, workers: JSON.parse(raw) } : { seeded: false, workers: [] };
+  }
+  var res = await fetch(MEMO_API + '?type=workers&t=' + Date.now());
+  var out = await res.json();
+  if (!out || out.error) throw new Error(out && out.error || '응답 오류');
+  return out;
+}
+function wkLocalAll() { try { return JSON.parse(localStorage.getItem(WK_LOCAL_KEY) || '[]'); } catch(e) { return []; } }
+async function wkPost(payload) {
+  if (!MEMO_API) {
+    var all = wkLocalAll();
+    if (payload.type === 'wseed') { if (!localStorage.getItem(WK_LOCAL_KEY)) all = payload.workers; }
+    if (payload.type === 'wsave') {
+      var i = all.findIndex(function(w){ return w.uid === payload.worker.uid; });
+      if (i >= 0) all[i] = payload.worker; else all.push(payload.worker);
+    }
+    if (payload.type === 'wdel') all = all.filter(function(w){ return w.uid !== payload.uid; });
+    localStorage.setItem(WK_LOCAL_KEY, JSON.stringify(all));
+    return { ok: true };
+  }
+  return memoApiPost(payload);
+}
+var _wkSeeding = false;
+async function wkLoad() {
+  try {
+    wkCaptureSeed();
+    var out = await wkFetchAll();
+    if (!out.seeded) {
+      if (_wkSeeding) return;
+      _wkSeeding = true;
+      try { await wkPost({ type: 'wseed', workers: _wkSeedSource }); } finally { _wkSeeding = false; }
+      out = await wkFetchAll();
+    }
+    _wkSynced = true;
+    wkApply(out.workers || []);
+  } catch (e) {
+    console.warn('[workers] load', e);
+  }
+}
+function wkCurrentList() {
+  var list = [];
+  stores.forEach(function(st) {
+    (st.weekly || []).forEach(function(p) {
+      list.push({ uid: p._uid, storeId: st.id, store: st.name, name: p.name, phone: p.phone || '', team: p.shift_label || '',
+                  type: p.shift_type || '', leader: !!p.leader, leave: !!p.leave, days: p.days || {}, labels: p.labels || {} });
+    });
+  });
+  return list;
+}
+
+/* ── 편집 창 ── */
+function wkOpen(storeId, uid, nameHint) {
+  var st = stores.find(function(x){ return x.id === Number(storeId); });
+  if (!st) return;
+  if (!_wkSynced) {
+    alert('근무자 명단을 시트와 연결하는 중이에요.\n\n잠시 후 다시 눌러보고, 계속 이 메시지가 뜨면 Apps Script를 최신 코드로 바꾸고 "새 버전"으로 배포했는지 확인해주세요.');
+    wkLoad();
+    return;
+  }
+  var p = uid ? (st.weekly || []).find(function(x){ return x._uid === uid; }) : null;
+  if (uid && !p) return;
+  _wkEdit = { storeId: st.id, uid: uid || null, labels: p ? Object.assign({}, p.labels) : {} };
+  document.getElementById('wkTitle').textContent = (p ? '근무자 수정' : '근무자 추가') + ' · ' + st.name;
+  document.getElementById('wkName').value = p ? p.name : '';
+  document.getElementById('wkPhone').value = p ? (p.phone || '') : '';
+  var first = (st.weekly || [])[0] || {};
+  document.getElementById('wkTeam').value = p ? (p.shift_label || '') : (first.shift_label || '오전');
+  document.getElementById('wkType').value = p ? (p.shift_type || '') : (first.shift_type || '미화');
+  document.getElementById('wkLeader').checked = p ? !!p.leader : false;
+  document.getElementById('wkLeave').checked = p ? !!p.leave : false;
+  var rows = WK_DAYS.map(function(d) {
+    var t = p && p.days[String(d)] ? splitTime(p.days[String(d)]) : null;
+    return '<div style="display:flex;align-items:center;gap:8px;padding:5px 0;">'
+      + '<label style="display:flex;align-items:center;gap:6px;width:52px;font-size:14px;font-weight:700;cursor:pointer;color:' + (d === 0 ? '#D93025' : d === 6 ? '#1F5FBF' : '#14161a') + ';">'
+      + '<input type="checkbox" class="wkDayOn" data-d="' + d + '"' + (t ? ' checked' : '') + ' onchange="wkDayToggle(this)" style="width:17px;height:17px;accent-color:#F05A22;">' + WK_DAY_NAMES[d] + '</label>'
+      + '<input type="time" class="wkDayS" data-d="' + d + '" value="' + (t ? t.start : '') + '"' + (t ? '' : ' disabled') + ' style="' + WK_INPUT + 'flex:1;min-width:0;">'
+      + '<span style="color:#999;">~</span>'
+      + '<input type="time" class="wkDayE" data-d="' + d + '" value="' + (t ? t.end : '') + '"' + (t ? '' : ' disabled') + ' style="' + WK_INPUT + 'flex:1;min-width:0;">'
+      + '</div>';
+  }).join('');
+  document.getElementById('wkDays').innerHTML = rows;
+  document.getElementById('wkDelBtn').style.display = p ? '' : 'none';
+  document.getElementById('wkMsg').textContent = '';
+  document.getElementById('wkModal').style.display = 'flex';
+  if (!p) setTimeout(function(){ document.getElementById('wkName').focus(); }, 30);
+}
+const WK_INPUT = 'box-sizing:border-box;padding:8px 9px;border:1px solid #E2E5EA;border-radius:8px;background:#fff;font-size:14px;font-family:inherit;';
+function wkDayToggle(cb) {
+  var d = cb.getAttribute('data-d');
+  var s = document.querySelector('.wkDayS[data-d="' + d + '"]'), e = document.querySelector('.wkDayE[data-d="' + d + '"]');
+  s.disabled = e.disabled = !cb.checked;
+  if (cb.checked && !s.value) { s.value = document.getElementById('wkBulkS').value || ''; e.value = document.getElementById('wkBulkE').value || ''; }
+}
+function wkBulkApply() {
+  var bs = document.getElementById('wkBulkS').value, be = document.getElementById('wkBulkE').value;
+  if (!bs || !be) { document.getElementById('wkMsg').textContent = '일괄 적용할 시작·종료 시간을 넣어주세요'; return; }
+  document.querySelectorAll('.wkDayOn').forEach(function(cb) {
+    if (!cb.checked) return;
+    var d = cb.getAttribute('data-d');
+    document.querySelector('.wkDayS[data-d="' + d + '"]').value = bs;
+    document.querySelector('.wkDayE[data-d="' + d + '"]').value = be;
+  });
+  document.getElementById('wkMsg').textContent = '';
+}
+function wkClose() {
+  document.getElementById('wkModal').style.display = 'none';
+  _wkEdit = null;
+}
+async function wkSave() {
+  if (!_wkEdit) return;
+  var msg = document.getElementById('wkMsg');
+  var name = document.getElementById('wkName').value.trim();
+  if (!name) { msg.textContent = '이름을 입력해주세요'; document.getElementById('wkName').focus(); return; }
+  var team = document.getElementById('wkTeam').value.trim();
+  var days = {}, labels = {}, bad = false;
+  document.querySelectorAll('.wkDayOn').forEach(function(cb) {
+    if (!cb.checked) return;
+    var d = cb.getAttribute('data-d');
+    var s = document.querySelector('.wkDayS[data-d="' + d + '"]').value, e = document.querySelector('.wkDayE[data-d="' + d + '"]').value;
+    if (!s || !e) { bad = true; return; }
+    days[d] = s + '~' + e;
+    labels[d] = _wkEdit.labels[d] || team || '전일';
+  });
+  if (bad) { msg.textContent = '체크한 요일의 시작·종료 시간을 모두 넣어주세요'; return; }
+  var st = stores.find(function(x){ return x.id === _wkEdit.storeId; });
+  var worker = {
+    uid: _wkEdit.uid || ('W' + st.id + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)),
+    storeId: st.id, store: st.name, name: name, phone: document.getElementById('wkPhone').value.trim(),
+    team: team, type: document.getElementById('wkType').value.trim(),
+    leader: document.getElementById('wkLeader').checked, leave: document.getElementById('wkLeave').checked,
+    days: days, labels: labels
+  };
+  var btn = document.getElementById('wkSaveBtn');
+  btn.disabled = true; btn.textContent = '저장 중…';
+  try {
+    await wkPost({ type: 'wsave', worker: worker });
+    var list = wkCurrentList();
+    var i = list.findIndex(function(w){ return w.uid === worker.uid; });
+    if (i >= 0) list[i] = worker; else list.push(worker);
+    wkClose();
+    wkApply(list);
+  } catch (e) {
+    msg.textContent = '저장 실패 — 다시 시도해주세요';
+    console.warn('[workers] save', e);
+  } finally {
+    btn.disabled = false; btn.textContent = '저장';
+  }
+}
+async function wkDelete() {
+  if (!_wkEdit || !_wkEdit.uid) return;
+  var name = document.getElementById('wkName').value.trim();
+  if (!confirm(name + ' 님을 근무자 명단에서 삭제할까요?')) return;
+  var uid = _wkEdit.uid;
+  try {
+    await wkPost({ type: 'wdel', uid: uid });
+    wkClose();
+    wkApply(wkCurrentList().filter(function(w){ return w.uid !== uid; }));
+  } catch (e) {
+    document.getElementById('wkMsg').textContent = '삭제 실패 — 다시 시도해주세요';
+    console.warn('[workers] delete', e);
+  }
+}
+
 (function memoInit() {
   var input = document.getElementById('dMemoInput');
   input.addEventListener('keydown', function(e){ if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') memoSave(); });
   try { document.getElementById('dMemoAuthor').value = localStorage.getItem('memoAuthor') || ''; } catch(e) {}
   memoLoad();
   setInterval(memoLoad, MEMO_POLL_MS);
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden) memoLoad(); });
+  wkLoad();
+  setInterval(wkLoad, 60000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) { memoLoad(); wkLoad(); } });
 })();
 </script>
 </html>
