@@ -2444,8 +2444,8 @@ a.staff-tag:active { background: #E8E8E4; }
       <div class="logo-text" style="">사업장<span>지도</span></div>
     </div>
     <div id="yearToggle" style="display:flex;align-items:center;gap:2px;background:#f1f1f1;border-radius:8px;padding:3px;flex-shrink:0;">
-      <button id="btnY2026" onclick="setMapYear(2026)" style="font-size:12px;font-weight:700;padding:5px 11px;border-radius:6px;border:none;cursor:pointer;font-family:inherit;">2026</button>
       <button id="btnY2027" onclick="setMapYear(2027)" style="font-size:12px;font-weight:700;padding:5px 11px;border-radius:6px;border:none;cursor:pointer;font-family:inherit;">2027</button>
+      <button id="btnY2026" onclick="setMapYear(2026)" style="font-size:12px;font-weight:700;padding:5px 11px;border-radius:6px;border:none;cursor:pointer;font-family:inherit;">2026</button>
     </div>
     <!-- 기준시각 표시 (시간표 뷰에서만 표시) -->
     <div id="timeCtrl" style="display:flex;align-items:center;gap:8px;flex:1;justify-content:center;">
@@ -2744,8 +2744,7 @@ const ALL_STORES = [{"id": 1, "name": "김영삼도서관", "branch": "김영삼
 /* ── 연도 전환 (2026 / 2027) ── */
 const MAP_YEAR = (function () {
   var q = (location.search.match(/[?&]year=(\d{4})/) || [])[1];
-  var v = q || (function(){ try { return localStorage.getItem('mapYear'); } catch(e) { return null; } })();
-  return v === '2027' ? 2027 : 2026;
+  return q === '2026' ? 2026 : 2027;   // 기본은 2027, 2026은 상단 버튼 또는 ?year=2026
 })();
 const stores = ALL_STORES.filter(function (x) { return !x.years || x.years.indexOf(MAP_YEAR) >= 0; });
 if (MAP_YEAR === 2027) stores.forEach(function (x) { x.weekly = []; x.shifts = []; });  // 2027 근무자 명단은 확정 후 입력
@@ -2760,7 +2759,7 @@ if (MAP_YEAR === 2027) stores.forEach(function (x) { x.weekly = []; x.shifts = [
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
 })();
-function setMapYear(y) { try { localStorage.setItem('mapYear', String(y)); } catch(e) {} var u = new URL(location.href); u.searchParams.delete('year'); location.href = u.toString(); }
+function setMapYear(y) { var u = new URL(location.href); u.searchParams.set('year', String(y)); location.href = u.toString(); }
 /* ── 현재 시간 기준 근무 상태 계산 ── */
 function timeToMin(t) {
   if (!t || !/^\d{1,2}:\d{2}$/.test(String(t))) return Number.POSITIVE_INFINITY;
@@ -4706,10 +4705,12 @@ if (Object.keys(_checklistData).length) {
 }
 /* ══════════ 공유 메모 (구글 시트 + Apps Script) ══════════ */
 // ▼ Apps Script 웹앱 배포 후 URL과 키를 여기에 붙여넣기. 비워두면 이 브라우저에만 저장됨(테스트용)
-const MEMO_API = 'https://script.google.com/macros/s/AKfycbx9Kjb1SJhB7zL2kOLjuPyhoen_a98sPl57c0cvHVfQ7fJQhD9NzX5w6PZBlZoSu8FqOA/exec';
+const MEMO_API_2026 = 'https://script.google.com/macros/s/AKfycbx9Kjb1SJhB7zL2kOLjuPyhoen_a98sPl57c0cvHVfQ7fJQhD9NzX5w6PZBlZoSu8FqOA/exec';
+const MEMO_API_2027 = 'https://script.google.com/macros/s/AKfycbzBd9ms9I-n0aDjqUxI-z14nJOfQ8xIdnChfNWJBdHAKqh_R22gL3yM-XTJ5O_nz5BA-A/exec';
+const MEMO_API = MAP_YEAR === 2027 ? MEMO_API_2027 : MEMO_API_2026;   // 연도별 시트에 메모·근무자 저장
 const MEMO_KEY = 'dongjak2026';   // Apps Script의 KEY와 똑같이
 const MEMO_POLL_MS = 30000;
-const MEMO_LOCAL_KEY = 'storeMemoLog_v2';
+const MEMO_LOCAL_KEY = MAP_YEAR === 2027 ? 'storeMemoLog_2027' : 'storeMemoLog_v2';
 
 var _memoHistory = [];        // [{uid, time, id, name, memo, author, done, doneBy, doneAt}] 최신순
 var _memoCurrentId = null;
@@ -5110,7 +5111,7 @@ function memoGoStore(id) {
 /* ══════════ 근무자 추가·수정·삭제 (구글 시트 '근무자' 탭) ══════════ */
 // 2027 명단은 2026 공유 시트와 분리 (비워두면 이 브라우저에만 저장). 2027용 Apps Script를 새로 배포하면 URL을 여기에 넣기
 const WK_API_2027 = 'https://script.google.com/macros/s/AKfycbzBd9ms9I-n0aDjqUxI-z14nJOfQ8xIdnChfNWJBdHAKqh_R22gL3yM-XTJ5O_nz5BA-A/exec';
-const WK_API = MAP_YEAR === 2027 ? WK_API_2027 : MEMO_API;
+const WK_API = MEMO_API;
 const WK_LOCAL_KEY = MAP_YEAR === 2027 ? 'storeWorkers_2027' : 'storeWorkers_v1';
 const WK_DAYS = [1, 2, 3, 4, 5, 6, 0];                 // 월~일 순서
 const WK_DAY_NAMES = { 0:'일', 1:'월', 2:'화', 3:'수', 4:'목', 5:'금', 6:'토' };
