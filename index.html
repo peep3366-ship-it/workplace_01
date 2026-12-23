@@ -4705,12 +4705,10 @@ if (Object.keys(_checklistData).length) {
 }
 /* ══════════ 공유 메모 (구글 시트 + Apps Script) ══════════ */
 // ▼ Apps Script 웹앱 배포 후 URL과 키를 여기에 붙여넣기. 비워두면 이 브라우저에만 저장됨(테스트용)
-const MEMO_API_2026 = 'https://script.google.com/macros/s/AKfycbx9Kjb1SJhB7zL2kOLjuPyhoen_a98sPl57c0cvHVfQ7fJQhD9NzX5w6PZBlZoSu8FqOA/exec';
-const MEMO_API_2027 = 'https://script.google.com/macros/s/AKfycbzBd9ms9I-n0aDjqUxI-z14nJOfQ8xIdnChfNWJBdHAKqh_R22gL3yM-XTJ5O_nz5BA-A/exec';
-const MEMO_API = MAP_YEAR === 2027 ? MEMO_API_2027 : MEMO_API_2026;   // 연도별 시트에 메모·근무자 저장
+const MEMO_API = 'https://script.google.com/macros/s/AKfycbx9Kjb1SJhB7zL2kOLjuPyhoen_a98sPl57c0cvHVfQ7fJQhD9NzX5w6PZBlZoSu8FqOA/exec';
 const MEMO_KEY = 'dongjak2026';   // Apps Script의 KEY와 똑같이
 const MEMO_POLL_MS = 30000;
-const MEMO_LOCAL_KEY = MAP_YEAR === 2027 ? 'storeMemoLog_2027' : 'storeMemoLog_v2';
+const MEMO_LOCAL_KEY = 'storeMemoLog_v2';
 
 var _memoHistory = [];        // [{uid, time, id, name, memo, author, done, doneBy, doneAt}] 최신순
 var _memoCurrentId = null;
@@ -5109,10 +5107,10 @@ function memoGoStore(id) {
 }
 
 /* ══════════ 근무자 추가·수정·삭제 (구글 시트 '근무자' 탭) ══════════ */
-// 2027 명단은 2026 공유 시트와 분리 (비워두면 이 브라우저에만 저장). 2027용 Apps Script를 새로 배포하면 URL을 여기에 넣기
-const WK_API_2027 = 'https://script.google.com/macros/s/AKfycbzBd9ms9I-n0aDjqUxI-z14nJOfQ8xIdnChfNWJBdHAKqh_R22gL3yM-XTJ5O_nz5BA-A/exec';
+// 근무자 명단은 연도별 탭('근무자' = 2026, '근무자_2027' = 2027)에 저장. 메모는 '기록' 탭 하나를 같이 씀
 const WK_API = MEMO_API;
 const WK_LOCAL_KEY = MAP_YEAR === 2027 ? 'storeWorkers_2027' : 'storeWorkers_v1';
+var _wkScriptOk = MAP_YEAR === 2026;   // 2027은 스크립트가 연도 탭을 지원하는지 확인된 뒤에만 저장
 const WK_DAYS = [1, 2, 3, 4, 5, 6, 0];                 // 월~일 순서
 const WK_DAY_NAMES = { 0:'일', 1:'월', 2:'화', 3:'수', 4:'목', 5:'금', 6:'토' };
 var _wkSeedSource = null;   // HTML에 원래 있던 근무자 (최초 1회 시트로 이전용)
@@ -5192,9 +5190,13 @@ async function wkFetchAll() {
     var raw = localStorage.getItem(WK_LOCAL_KEY);
     return raw ? { seeded: true, workers: JSON.parse(raw) } : { seeded: false, workers: [] };
   }
-  var res = await fetch(WK_API + '?type=workers&t=' + Date.now());
+  var res = await fetch(WK_API + '?type=workers&year=' + MAP_YEAR + '&t=' + Date.now());
   var out = await res.json();
   if (!out || out.error) throw new Error(out && out.error || '응답 오류');
+  if (MAP_YEAR !== 2026) {
+    if (Number(out.year) !== MAP_YEAR) { _wkScriptOk = false; throw new Error('Apps Script가 연도 탭을 지원하지 않아요 (새 코드로 업데이트 필요)'); }
+    _wkScriptOk = true;
+  }
   return out;
 }
 function wkLocalAll() { try { return JSON.parse(localStorage.getItem(WK_LOCAL_KEY) || '[]'); } catch(e) { return []; } }
@@ -5210,7 +5212,9 @@ async function wkPost(payload) {
     localStorage.setItem(WK_LOCAL_KEY, JSON.stringify(all));
     return { ok: true };
   }
-  return memoApiPost(payload, WK_API);
+  if (!_wkScriptOk) throw new Error('script outdated');
+  payload.year = MAP_YEAR;
+  return memoApiPost(payload);
 }
 var _wkSeeding = false;
 async function wkLoad() {
